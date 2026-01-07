@@ -20,7 +20,6 @@ import Breadcrumb from '../../components/atom/breadcrumb/Breadcrumb';
 import Input from '../../components/atom/input/Input';
 import Description from '../../components/atom/description/Description';
 import FileUpload from '../../components/atom/fileupload/FileUpload';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AddCircleOutlinedIcon from '@mui/icons-material/AddCircleOutlined';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import PostAddIcon from '@mui/icons-material/PostAdd';
@@ -61,40 +60,6 @@ import { updateDocumentType } from './api/updateDocumentType';
 import AlertModal from './components/modals/AlertModal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InitializedNonDependencyDialog from './components/modals/NonDependencyModal';
-import formatFile from './formatter/FileFormatter';
-import ExcelValuesValidator from './validate/ExcelValuesValidator';
-import * as XLSX from 'xlsx';
-import ExcelDataModal from './components/modals/ExcelModal';
-interface ExcelData {
-  [key: string]: string | number;
-}
-const handleFileUpload = (file: File, setParsedData: (data: any) => void, setModalOpen: (open: boolean) => void) => {
-  const reader = new FileReader();
-
-  reader.onload = (event: ProgressEvent<FileReader>) => {
-    if (!event.target?.result) return;
-
-    const data = new Uint8Array(event.target.result as ArrayBuffer);
-    const workbook = XLSX.read(data, { type: "array" });
-    const sheetName = workbook.SheetNames[0];
-
-    const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]) as ExcelData[];
-    const isValid = ExcelValuesValidator(jsonData);
-    const formattedData = formatFile(jsonData);
-    console.log("Parsed Excel Data:", formattedData);
-    
-    if(!isValid){
-      toast.error('Please check the fields in the excel file');
-      return;
-    }else{
-      setParsedData(formattedData);
-      setModalOpen(true);
-    }
-  };
-
-  reader.readAsArrayBuffer(file);
-};
-
 
 const FieldType: OptionT[] = [
   { id: '1', label: 'Single', value: 'single' },
@@ -119,13 +84,7 @@ const InputType: OptionT[] = [
     id: '5',
     label: 'Date',
     value: 'date',
-    dropdownOptions: [
-      "Date (MM-DD-YYYY)",
-      "Date (DD-MM-YYYY)",
-      "Date (MM/DD/YYYY)",
-      "Date (DD/MM/YYYY)"
-    ]
-  }
+  },
 ];
 
 const StyledTableRow = styled(TableRow)(() => ({
@@ -176,120 +135,6 @@ export const DocumentConfiguration = () => {
 
   const [saveAlert, setSaveAlert] = React.useState<boolean>(false);
   const [formModified, setFormModified] = React.useState<boolean>(false);
-  const [excelModalOpen, setExcelModalOpen] = React.useState<boolean>(false);
-  const [parsedExcelData, setParsedExcelData] = React.useState<any>(null);
-
-  const handleExcelDataConfirm = (data: any) => {
-    // Clear existing fields configuration
-    const currentValues = getValues();
-    const clearedValues = {
-      ...currentValues,
-      fieldsConfiguration: []
-    };
-    reset(clearedValues);
-    
-    // Populate single fields
-    data.Single.forEach((field: any) => {
-      const fieldType = mapFieldType(field.field_type);
-      appendFieldsConfiguration({
-        type: 'single',
-        pageSpecific: false,
-        orientation: 'horizontal',
-        fields: [
-          {
-            key: field.field_key,
-            name: field.field_name,
-            type: fieldType,
-            fieldFormat: '',
-            mandatory: false,
-            isAIBuildIn: false,
-            hidden: false,
-            formulaDerived: false,
-            readOnly: false,
-            customValidation: '',
-            value: (fieldType === 'nonDependencydropdown' || fieldType === 'dependencydropdown') ? [] : undefined,
-            isDeleted: false,
-          },
-        ],
-        isDeleted: false,
-      });
-    });
-
-    // Populate multipart fields
-    data.Multipart.forEach((multipart: any) => {
-      const multipartFields = multipart.fields.map((field: any) => {
-        const fieldType = mapFieldType(field.field_type);
-        return {
-          key: field.field_key,
-          name: field.field_name,
-          type: fieldType,
-          fieldFormat: '',
-          mandatory: false,
-          isAIBuildIn: false,
-          hidden: false,
-          formulaDerived: false,
-          readOnly: false,
-          customValidation: '',
-          value: (fieldType === 'nonDependencydropdown' || fieldType === 'dependencydropdown') ? [] : undefined,
-          isDeleted: false,
-        };
-      });
-
-      appendFieldsConfiguration({
-        type: 'multipart',
-        key: multipart.multipart_key,
-        name: multipart.multipart_name,
-        pageSpecific: false,
-        orientation: 'horizontal',
-        fields: multipartFields,
-        isDeleted: false,
-      });
-    });
-
-    // Populate collection fields
-    data.Collection.forEach((collection: any) => {
-      const collectionFields = collection.fields.map((field: any) => {
-        const fieldType = mapFieldType(field.field_type);
-        return {
-          key: field.field_key,
-          name: field.field_name,
-          type: fieldType,
-          fieldFormat: '',
-          mandatory: false,
-          isAIBuildIn: false,
-          hidden: false,
-          formulaDerived: false,
-          readOnly: false,
-          customValidation: '',
-          value: (fieldType === 'nonDependencydropdown' || fieldType === 'dependencydropdown') ? [] : undefined,
-          isDeleted: false,
-        };
-      });
-
-      appendFieldsConfiguration({
-        type: 'collection',
-        key: collection.collection_key,
-        name: collection.collection_name,
-        pageSpecific: false,
-        orientation: 'horizontal',
-        fields: collectionFields,
-        isDeleted: false,
-      });
-    });
-
-    toast.success('Excel data imported successfully!');
-  };
-
-  const mapFieldType = (fieldType: string): string => {
-    const typeMapping: { [key: string]: string } = {
-      'short_text': 'short',
-      'long_text': 'long',
-      'dropdown': 'nonDependencydropdown',
-      'interdependent_dropdown': 'dependencydropdown',
-      'date': 'date',
-    };
-    return typeMapping[fieldType] || 'short';
-  };
 
   const handleSaveAlertModalClose = () => {
     setSaveAlert(false);
@@ -421,32 +266,14 @@ export const DocumentConfiguration = () => {
     const getValuesFromForm = getValues();
     const updateFieldConfiguration = getValuesFromForm.fieldsConfiguration.map(
       (item) => {
-        // Preserve all fields with their complete properties including value array
-        const updatedFields = item.fields.map((field) => {
-          const fieldData: any = {
-            ...field,
-            // Preserve value array if it exists, or initialize empty array for dropdown types
-            value: field.value !== undefined 
-              ? field.value 
-              : (field.type === 'nonDependencydropdown' || field.type === 'dependencydropdown' 
-                  ? [] 
-                  : undefined),
-          };
-          return fieldData;
-        });
-
         if (item.type === 'single') {
           return {
             ...item,
             key: item.fields[0].key,
             name: item.fields[0].name,
-            fields: updatedFields,
           };
         } else {
-          return {
-            ...item,
-            fields: updatedFields,
-          };
+          return item;
         }
       }
     );
@@ -464,6 +291,14 @@ export const DocumentConfiguration = () => {
     }
   };
 
+  const validateImportDocument = (jsonObject: object) => {
+    try {
+      const result = CreateDocumentTypeSchema.parse(jsonObject);
+      return { valid: true, data: result };
+    } catch (error) {
+      return { valid: false, error };
+    }
+  };
 
   const checkIfFormModified = () => {
     const isModified = initialFormValues !== JSON.stringify(input);
@@ -657,12 +492,36 @@ export const DocumentConfiguration = () => {
               </Box>
               {screenType === 'create' && (
                 <Box sx={{ margin: '2em 0' }}>
-                  <InputLabel>Import Excel File</InputLabel>
+                  <InputLabel>Import JSON File</InputLabel>
                   <FileUpload
                     title="Drag and drop project files or"
-                    onFilesSelected={async (files) => {
-                      if(files && files.length>0){
-                        handleFileUpload(files[0], setParsedExcelData, setExcelModalOpen);
+                    onFilesSelected={(files) => {
+                      try {
+                        files.forEach((file) => {
+                          if (!file.name.includes('json')) {
+                            toast.error('Invalid file format');
+                          }
+
+                          const content = file.content && file.content;
+
+                          const formattedContent = JSON.parse(
+                            content as string
+                          );
+
+                          const result =
+                            validateImportDocument(formattedContent);
+
+                          if (!result.valid) {
+                            toast.error('Import document contains errors');
+                          }
+
+                          if (result.valid) {
+                            result.data && setInput(result.data);
+                            toast.success('Document imported');
+                          }
+                        });
+                      } catch (error) {
+                        toast.error('Import document contains errors');
                       }
                     }}
                     handleSelectClick={() => {
@@ -1114,13 +973,6 @@ export const DocumentConfiguration = () => {
               }}
               approveButtonText="OK"
             />
-            {excelModalOpen && parsedExcelData && (
-              <ExcelDataModal 
-                data={parsedExcelData}
-                onClose={() => setExcelModalOpen(false)}
-                onConfirm={handleExcelDataConfirm}
-              />
-            )}
           </React.Fragment>
         </form>
       </FormProvider>
@@ -1129,8 +981,6 @@ export const DocumentConfiguration = () => {
 };
 
 const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
-  const { projectId, documentId } = useParams();
-  
   const { register, setValue, getValues, formState } =
     useFormContext<CreateDocumentTypeSchemaT>();
   const {
@@ -1148,7 +998,6 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
   });
 
   const [showModal, setShowModal] = React.useState<boolean>(false);
-  const [currentFieldIndex, setCurrentFieldIndex] = React.useState<number>(-1);
 
   return (
     <React.Fragment>
@@ -1206,24 +1055,10 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
               {...register(
                 `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
               )}
-                displayOverride={(() => {
-                  const currentType = getValues(
-                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
-                  );
-                  if (currentType === 'date') {
-                    const fmt = getValues(
-                      `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.fieldFormat`
-                    ) as string | undefined;
-                    console.log('displayOverride fmt:', fmt,fmt?.length);
-                    return fmt && fmt.length ? fmt : undefined;
-                  }
-                  return undefined;
-                })()}
               onChange={(_, value) => {
-                const opted = value as OptionT & { selectedDropdownOption?: string };                
                 if (
-                  opted.value === 'nonDependencydropdown' ||
-                  opted.value === 'dependencydropdown'
+                  (value as OptionT).value === 'nonDependencydropdown' ||
+                  (value as OptionT).value === 'dependencydropdown'
                 ) {
                   setShowAddOption({
                     fieldConfigIndex: fieldConfigIndex,
@@ -1237,36 +1072,10 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
                     show: false,
                   });
                 }
-                if (opted.value === 'date' && opted.selectedDropdownOption) {
-                  setValue(
-                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.fieldFormat`,
-                    opted.selectedDropdownOption
-                  );
-                }
-                if(opted.value !== 'date') {
-                  setValue(
-                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.fieldFormat`,
-                    ''
-                  );
-                } 
                 setValue(
                   `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`,
-                  opted.value
+                  (value as OptionT).value
                 );
-                // Debug: log field state, full form values, and formState
-                try {
-                  // eslint-disable-next-line no-console
-                  console.log('Current field state:', getValues(
-                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}`
-                  ));
-                  // eslint-disable-next-line no-console
-                  console.log('Entire form values:', getValues());
-                  // eslint-disable-next-line no-console
-                  console.log('FormState snapshot:', formState);
-                } catch (e) {
-                  // eslint-disable-next-line no-console
-                  console.log('Debug log error:', e);
-                }
               }}
               error={Boolean(
                 formState.errors.fieldsConfiguration?.[fieldConfigIndex]
@@ -1278,28 +1087,13 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
                     ?.fields?.[fieldIndex]?.type
                 ) && 'Required'
               }
-              defaultValue={(() => {
-                const currentType = getValues(
-                  `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
-                ) as string | undefined;
-                if (currentType === 'date') {
-                  const fmt = getValues(
-                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.fieldFormat`
-                  ) as string | undefined;
-                  if (fmt && fmt.length) {
-                    return InputType.find(
-                      (opt) => opt.value === 'date'
-                    );
-                  }
-                }
-                return InputType.find(
-                  (opt) =>
-                    opt.value ===
-                    getValues(
-                      `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
-                    )
-                );
-              })()}
+              defaultValue={InputType.find(
+                (opt) =>
+                  opt.value ===
+                  getValues(
+                    `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
+                  )
+              )}
               sx={{ width: '23em' }}
             />
             <Box>
@@ -1550,12 +1344,7 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
               {getValues(
                 `fieldsConfiguration.${fieldConfigIndex}.fields.${fieldIndex}.type`
               ) === 'nonDependencydropdown' && (
-                <Button
-                  onClick={() => {
-                    setCurrentFieldIndex(fieldIndex);
-                    setShowModal(true);
-                  }}
-                >
+                <Button onClick={() => setShowModal(true)}>
                   Initialize Dropdown Values
                 </Button>
               )}
@@ -1579,11 +1368,10 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
                   key: '',
                   name: '',
                   type: 'short',
-                    fieldFormat: '',
                   mandatory: false,
                   isAIBuildIn: false,
                   customValidation: '',
-                  readOnly: false,  
+                  readOnly: false,
                   hidden: false,
                   formulaDerived: false,
                 });
@@ -1594,40 +1382,11 @@ const Children = ({ fieldConfigIndex }: { fieldConfigIndex: number }) => {
             <Typography>{`New ${getValues(`fieldsConfiguration.${fieldConfigIndex}.type`)} Field`}</Typography>
           </Box>
         )}
-      {showModal && currentFieldIndex >= 0 && (
+      {showModal && (
         <InitializedNonDependencyDialog
           open={showModal}
-          onClose={() => {
-            setShowModal(false);
-            setCurrentFieldIndex(-1);
-          }}
-          title="Initialize Dropdown Values"
-          
-          projectId={projectId || ''}
-          docType={getValues('docType') || ''}
-          fieldKey={
-            getValues(
-              `fieldsConfiguration.${fieldConfigIndex}.fields.${currentFieldIndex}.key`
-            ) || ''
-          }
-          fieldName={
-            getValues(
-              `fieldsConfiguration.${fieldConfigIndex}.fields.${currentFieldIndex}.name`
-            ) || ''
-          }
-          projectDocumentTypeId={documentId || ''}
-          onSuccess={(dropdownId, values) => {
-            console.log('Dropdown initialized with ID:', dropdownId);
-            // Update form state with the saved dropdown values
-            if (values && currentFieldIndex >= 0) {
-              setValue(
-                `fieldsConfiguration.${fieldConfigIndex}.fields.${currentFieldIndex}.value`,
-                values,
-                { shouldValidate: false }
-              );
-            }
-            toast.success('Dropdown values saved successfully!');
-          }}
+          onClose={() => setShowModal(false)}
+          title="Initialized Non Dependency Dropdown"
         />
       )}
     </React.Fragment>

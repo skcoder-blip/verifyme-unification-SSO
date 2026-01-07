@@ -6,6 +6,10 @@ import { Button } from '../../../components/atom/button';
 import { Form } from '../../../components/molecules/Form';
 import TextField from '@mui/material/TextField';
 import { ZodType, ZodTypeDef } from 'zod';
+import InputLabel from '@mui/material/InputLabel';
+import { IconButton, InputAdornment } from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { useState } from 'react';
 
 export type updatePasswordValues = {
   newPassword: string;
@@ -67,6 +71,13 @@ export const RightPannelForResetAndNewPassword = ({
   schema,
   handleSubmit,
 }: Props) => {
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+  };
+
   return (
     <Box
       sx={{
@@ -84,7 +95,6 @@ export const RightPannelForResetAndNewPassword = ({
         component="h1"
         variant="h1"
         sx={{
-          mb: 2,
           fontWeight: 600,
         }}
       >
@@ -97,15 +107,42 @@ export const RightPannelForResetAndNewPassword = ({
         {({ register, formState }) => (
           <>
             <div style={{ width: '40vw' }}>
+              <InputLabel
+                htmlFor="new-password"
+                required
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '0.775rem',
+                  color: '#333',
+                  mb: '-11px',
+                  position: 'static',
+                  transform: 'none',
+                }}
+              >
+                New Password
+              </InputLabel>
               <TextField
                 margin="normal"
                 required
                 fullWidth
-                type={'password'}
+                type={showNewPassword ? 'text' : 'password'}
                 id="new-password"
-                label="New Password"
                 autoFocus
                 size="small"
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label="toggle password visibility"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        onMouseDown={handleMouseDownPassword}
+                        edge="end"
+                      >
+                        {showNewPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
                 error={formState.errors.newPassword ? true : false}
                 {...register('newPassword')}
               />
@@ -118,15 +155,41 @@ export const RightPannelForResetAndNewPassword = ({
               )}
             </div>
             <div>
+              <InputLabel
+                htmlFor="confirm-password"
+                required
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '0.775rem',
+                  color: '#333',
+                  mb: '-11px',
+                  position: 'static',
+                  transform: 'none',
+                }}
+              >
+                Confirm Password
+              </InputLabel>
               <TextField
                 margin="normal"
                 required
                 fullWidth
-                type={'password'}
+                type={showConfirmPassword ? 'text' : 'password'}
                 id="confirm-password"
-                label="Confirm Password"
-                autoFocus
                 size="small"
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label="toggle password visibility"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onMouseDown={handleMouseDownPassword}
+                        edge="end"
+                      >
+                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
                 error={formState.errors.confirmPassword ? true : false}
                 {...register('confirmPassword')}
               />

@@ -7,12 +7,11 @@ import { Form } from '../../../components/molecules/Form';
 import { AuthResponse } from '.././types';
 import { useMutation } from '@tanstack/react-query';
 // import storage from '../../../utils/storage';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { updatePassword } from '../api/updatePasswordApi';
 import toast from 'react-hot-toast';
 import { LeftPannel } from './LoginPagePannel';
 import { cookies } from '../../../utils/cookies';
+import { VisibilityOff, Visibility } from '@mui/icons-material';
 import { useState } from 'react';
 
 const schema = z.object({
@@ -58,11 +57,7 @@ const UpdatePasswordPage = ({ success }: LoginProps) => {
   });
 
   const handleSubmit = async (data: updatePasswordValues) => {
-    try { 
-      if(data.currentPassword === data.newPassword) {
-        toast.error('New and current password cannot be same');
-        return;
-      }
+    try {
       if (data.newPassword !== data.confirmPassword) {
         toast.error('New and Confirm password mismatch');
         return;
@@ -71,6 +66,10 @@ const UpdatePasswordPage = ({ success }: LoginProps) => {
     } catch (error) {
       console.log(error);
     }
+  };
+
+  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
   };
 
   return (
@@ -122,21 +121,22 @@ const UpdatePasswordPage = ({ success }: LoginProps) => {
                   label="Current Password"
                   autoFocus
                   size="small"
-                  error={formState.errors.currentPassword ? true : false}
-                  {...register('currentPassword')}
                   InputProps={{
                     endAdornment: (
                       <InputAdornment position="end">
                         <IconButton
                           aria-label="toggle password visibility"
                           onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                          onMouseDown={handleMouseDownPassword}
                           edge="end"
                         >
-                          {!showCurrentPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                          {showCurrentPassword ? <VisibilityOff /> : <Visibility />}
                         </IconButton>
                       </InputAdornment>
                     ),
                   }}
+                  error={formState.errors.currentPassword ? true : false}
+                  {...register('currentPassword')}
                 />
                 {formState.errors.currentPassword ? (
                   <p style={{ color: 'red', margin: 0 }}>
@@ -154,23 +154,23 @@ const UpdatePasswordPage = ({ success }: LoginProps) => {
                   type={showNewPassword ? 'text' : 'password'}
                   id="new-password"
                   label="New Password"
-                  autoFocus
                   size="small"
-                  error={formState.errors.newPassword ? true : false}
-                  {...register('newPassword')}
                   InputProps={{
                     endAdornment: (
                       <InputAdornment position="end">
                         <IconButton
                           aria-label="toggle password visibility"
                           onClick={() => setShowNewPassword(!showNewPassword)}
+                          onMouseDown={handleMouseDownPassword}
                           edge="end"
                         >
-                          {!showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                          {showNewPassword ? <VisibilityOff /> : <Visibility />}
                         </IconButton>
                       </InputAdornment>
                     ),
                   }}
+                  error={formState.errors.newPassword ? true : false}
+                  {...register('newPassword')}
                 />
                 {formState.errors.newPassword ? (
                   <p style={{ color: 'red', margin: 0 }}>
@@ -188,23 +188,23 @@ const UpdatePasswordPage = ({ success }: LoginProps) => {
                   type={showConfirmPassword ? 'text' : 'password'}
                   id="confirm-password"
                   label="Confirm Password"
-                  autoFocus
                   size="small"
-                  error={formState.errors.confirmPassword ? true : false}
-                  {...register('confirmPassword')}
                   InputProps={{
                     endAdornment: (
                       <InputAdornment position="end">
                         <IconButton
                           aria-label="toggle password visibility"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          onMouseDown={handleMouseDownPassword}
                           edge="end"
                         >
-                          {!showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                          {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                         </IconButton>
                       </InputAdornment>
                     ),
                   }}
+                  error={formState.errors.confirmPassword ? true : false}
+                  {...register('confirmPassword')}
                 />
                 {formState.errors.confirmPassword ? (
                   <p style={{ color: 'red', margin: 0 }}>

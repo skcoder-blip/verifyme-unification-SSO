@@ -27,7 +27,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DeviceHubIcon from '@mui/icons-material/DeviceHub';
 import CategoryIcon from '@mui/icons-material/Category';
-import PendingActionsIcon from '@mui/icons-material/PendingActions';
 import { ROLES } from '../../constants/';
 import toast from 'react-hot-toast';
 import { getMetadataAvailable } from './api/getMetadataAvailable';
@@ -37,7 +36,6 @@ import { getFileAllocation } from './api/getFileAllocation';
 import { updateInitialPageState } from '../../store/Slice/reviewPageSelectionSlice';
 import { updateToInitialState } from '../../store/Slice/reviewDocumentDetailsSlice';
 import { useDispatch } from 'react-redux';
-import { cookies } from '../../utils/cookies';
 
 const breadcrumbItems = [{ label: 'Projects', path: '/projects' }];
 
@@ -159,8 +157,6 @@ const ProjectPage = () => {
     queryFn: () => getUserDetails(),
     queryKey: ['userDetails'],
   });
-
-  console.log(cookies.get('token'));
 
   React.useEffect(() => {
     if (getUserStatus === 'success') {
@@ -347,7 +343,7 @@ const ProjectPage = () => {
                 style={{
                   textDecoration: 'none',
                   color: '#000',
-                  cursor: row?.fileCount.pending && userData?.role!=='org_admin' ? 'pointer' : 'not-allowed',
+                  cursor: row?.fileCount.pending ? 'pointer' : 'not-allowed',
                 }}
                 onClick={() => {
                   if (row?.fileCount.pending) {
@@ -521,27 +517,6 @@ const ProjectPage = () => {
               Manage Interdependent Fields
             </Typography>
           </MenuItem>
-          {
-            userData?.role === ROLES.QC_LEAD && (
-              <MenuItem
-            onClick={() => {
-              if (selectedProject !== null) {
-                navigate(`/projects/pendingfiles/${selectedProject._id}`);
-              }
-              setAnchorEl(null);
-            }}
-            sx={{ display: 'flex', gap: '10px' }}
-          >
-            <PendingActionsIcon
-              sx={{ fontSize: 18, color: themeConfig.TEXT_SECONDARY_COLOR }}
-            />
-            <Typography variant="body1">
-              Pending Files
-            </Typography>
-          </MenuItem>
-            )
-          }
-          
         </Menu>
       )}
 

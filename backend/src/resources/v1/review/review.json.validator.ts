@@ -3,7 +3,7 @@ import { AppError } from '../../../libraries/error-handling';
 import { timeStamp } from 'console';
 
 export default function JsonValidator(data: any) {
-    const time = new Date();
+    const time = new Date(); 
     console.log("Starting JSON Validation",Date.now());
     const ListOfErrorMessages: string[] = [];
     if (data?.documents === undefined) {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import Typography from '@mui/material/Typography';
-import { Box } from '@mui/material';
+import { Box, InputLabel } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
@@ -96,20 +96,32 @@ const LoginPage = ({ successLogin }: LoginProps) => {
         >
           Login
         </Typography>
-        <Typography component={'h1'} variant="subtitle2" sx={{ mt: 2, mb: -2 }}>
-          Enter your email and password
-        </Typography>
+        
         <Form<LoginValues> schema={schema} onSubmit={handleSubmit}>
           {({ register, formState }) => (
             <>
+            <InputLabel
+            htmlFor="email"
+            required
+            sx={{
+              fontWeight: 600,
+              fontSize: '0.775rem',
+              color: '#333',
+              mb: "-11px",
+              position:"static",
+              transform: 'none',
+            }}
+            >
+            Email Address
+            </InputLabel>
               <div style={{ width: '40vw' }}>
                 <TextField
                   margin="normal"
                   required
                   fullWidth
                   id="email"
-                  label="Email Address"
                   autoFocus
+                  placeholder="Enter your email address"
                   size="small"
                   error={formState.errors.email ? true : false}
                   {...register('email')}
@@ -120,6 +132,20 @@ const LoginPage = ({ successLogin }: LoginProps) => {
                   ''
                 )}
               </div>
+                          <InputLabel
+            htmlFor="email"
+            required
+            sx={{
+              fontWeight: 600,
+              fontSize: '0.775rem',
+              color: '#333',
+              mb: "-11px",
+              position:"static",
+              transform: 'none',
+            }}
+            >
+            Password
+            </InputLabel>
               <div>
                 <TextField
                   margin="normal"
@@ -127,7 +153,8 @@ const LoginPage = ({ successLogin }: LoginProps) => {
                   fullWidth
                   type={showPassword ? 'text' : 'password'}
                   id="password"
-                  label="Password"
+                  label=""
+                  placeholder="Enter your password"
                   autoFocus
                   size="small"
                   InputProps={{

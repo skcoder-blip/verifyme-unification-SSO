@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { forgetPassword } from '../api/forgetPassword';
 import toast from 'react-hot-toast';
 import { LeftPannel } from './LoginPagePannel';
+import { InputLabel } from '@mui/material';
 
 const schema = z
   .object({
@@ -79,6 +80,20 @@ const ForgotPasswordPage = () => {
         <Form<forgetPasswordValue> schema={schema} onSubmit={handleSubmit}>
           {({ register, formState }) => (
             <>
+                           <InputLabel
+                           htmlFor="email"
+                           required
+                           sx={{
+                             fontWeight: 600,
+                             fontSize: '0.775rem',
+                             color: '#333',
+                             mb: "-11px",
+                             position:"static",
+                             transform: 'none',
+                           }}
+                           >
+                           Email Address
+                           </InputLabel>
               <div style={{ width: '40vw' }}>
                 <TextField
                   margin="normal"
@@ -86,7 +101,7 @@ const ForgotPasswordPage = () => {
                   fullWidth
                   type={'email'}
                   id="email"
-                  label="Email"
+                  // label="Email"
                   autoFocus
                   size="small"
                   error={formState.errors.email ? true : false}
