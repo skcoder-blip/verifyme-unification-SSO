@@ -1,0 +1,35 @@
+version: '3'
+
+services:
+  images-server:
+    image: "local-dev-image-server"
+    build: ./src/helpers/dev-serve-images
+    container_name: "verifyme-local-image-server"
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ../dev-local-images:/etc/nginx/html/files
+      - ./src/helpers/dev-serve-images/nginx.conf:/etc/nginx/conf.d/default.conf
+
+  redis:
+    image: "redis:alpine"
+    container_name: backend_redis
+    restart: always
+    command: redis-server --requirepass verifyme@123
+    ports:
+      - "1123:6379"
+    volumes:
+      - ./data/redis:/data
+
+  mongo:
+    image: "mongo"
+    container_name: backend_mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: rap
+      MONGO_INITDB_ROOT_PASSWORD: rap12345
+    ports:
+      - "1125:37019"
+    volumes:
+      - ./data/mongo:/data/db

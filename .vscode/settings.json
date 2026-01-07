@@ -1,0 +1,19 @@
+{
+  "eslint.enable": true,
+  "files.autoSave": "afterDelay",
+  "search.exclude": {
+    "yarn.lock": true,
+    "node_modules": true
+  },
+  "eslint.workingDirectories": ["backend", "client"],
+  "[typescript]": {
+    "editor.formatOnSave": true,
+    "editor.formatOnPaste": true,
+    "editor.codeActionsOnSave": [
+      "source.fixAll.eslint",
+      "source.addMissingImports",
+      "source.removeUnusedImports"
+    ]
+  },
+  "cSpell.words": ["verifyme"]
+}

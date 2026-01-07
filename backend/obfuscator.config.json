@@ -1,0 +1,23 @@
+{
+  "compact": true,
+  "controlFlowFlattening": true,
+  "controlFlowFlatteningThreshold": 1,
+  "deadCodeInjection": true,
+  "deadCodeInjectionThreshold": 1,
+  "debugProtection": false,
+  "debugProtectionInterval": 1,
+  "disableConsoleOutput": true,
+  "identifierNamesGenerator": "hexadecimal",
+  "log": false,
+  "renameGlobals": true,
+  "rotateStringArray": true,
+  "seed": 0,
+  "selfDefending": true,
+  "sourceMap": false,
+  "splitStrings": true,
+  "splitStringsChunkLength": 10,
+  "stringArray": true,
+  "stringArrayEncoding": ["base64"],
+  "stringArrayThreshold": 1,
+  "unicodeEscapeSequence": false
+}

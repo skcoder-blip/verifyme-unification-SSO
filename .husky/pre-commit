@@ -1,0 +1,5 @@
+cd frontend
+pnpm run lint-fix
+
+cd ../backend
+pnpm run lint-fix

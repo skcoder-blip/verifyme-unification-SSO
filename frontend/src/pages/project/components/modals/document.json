@@ -1,0 +1,21 @@
+[
+    {
+      "field_key": "patient_name",
+      "field_name": "Name",
+      "field_type": "short_text"
+    },
+    {
+      "field_key": "address 1",
+      "field_name": "Address 1",
+      "field_type": "short_text",
+      "multipart_key": "address",
+      "multipart_name": "Address"
+    },
+    {
+      "field_key": " address 2",
+      "field_name": "Address 2",
+      "field_type": "short_text",
+      "multipart_key": "address",
+      "multipart_name": "Address"
+    }
+  ]

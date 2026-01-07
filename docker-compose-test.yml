@@ -1,0 +1,83 @@
+version: "3"
+name: verifyme
+
+services:
+  mongo:
+    image: 'mongo:latest'
+    container_name: verifyme-db-container
+    environment:
+        - 'MONGODB_DATABASE="admin_console"'
+        - MONGO_INITDB_ROOT_USERNAME=rap_db_admin
+        - MONGO_INITDB_ROOT_PASSWORD=rapdb@12345
+    restart: always
+    deploy:
+        resources:
+            limits:
+                memory: '1g'
+    ports:
+        - '37019:27017'
+    expose:
+        - 37019
+    volumes:
+        - /verifyme/shared-volumes/database/mongo_db:/data/db
+    networks:
+      - backend
+      - frontend
+
+  redis:
+    image: redis:8.0.0
+    container_name: verifyme-redis-container
+    restart: always
+    command: ["redis-server", "--requirepass", "aakash"]
+    volumes:
+      - /home/platform_shared_volumes/verifyme/cache:/data
+    networks:
+      - backend
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: 
+      context: .
+      target: verifyme-backend
+    image: verifyme-backend:${SERVER_HASH:-latest}
+    depends_on:
+      - mongo
+      - redis
+    container_name: verifyme-backend-container
+    volumes:
+      - /uploads:/app/uploads
+    restart: always
+    ports:
+      - "5050:5050"
+    environment:
+      NODE_ENV: test
+      JWT_SECRET: verysecurejwttokenrapflow2022
+      JWT_ACCESS_TOKEN_SECRET: rapflowaccesstoken2022$$
+      JWT_ACCESS_TOKEN_EXPIRY: 2
+      LOGGER_LEVEL: debug
+      PRETTY_PRINT_LOG: true
+      LOGGER_DEST: ./
+      MAIL_HOST: sandbox.smtp.mailtrap.io
+      FROM_EMAIL: verify@rap.ventures
+      MAIL_PORT: 587
+      MAIL_USER: 9ad70fa77288f1
+      MAIL_PASSWORD: cd7990a975dff2
+      EMAIL: verify@rap.ventures
+      PASSWORD: enterpassword
+      SUPER_USER_EMAIL: admin@rap.ventures
+      SUPER_USER_PASSWORD: admin@12345
+      CLIENT_URL: HTTP
+      REDIS_HOST: verifyme-redis-container
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: aakash
+      PORT: 5050
+      DATABASE_URL: mongodb://rap_db_admin:rapdb%4012345@verifyme-db-container:27017/admin_console?authSource=admin
+    
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend:
+  backend:

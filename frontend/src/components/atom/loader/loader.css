@@ -1,0 +1,35 @@
+.loader {
+    width: 88px;
+    height: 88px;
+    display: grid;
+    border: 7px solid #0000;
+    border-radius: 50%;
+    border-color: #dbdcef #0000;
+    animation: loader-e04l1k 0.8s infinite linear;
+}
+
+.loader::before,
+.loader::after {
+    content: "";
+    grid-area: 1/1;
+    margin: 3.5px;
+    border: inherit;
+    border-radius: 50%;
+}
+
+.loader::before {
+    border-color: #6666cc #0000;
+    animation: inherit;
+    animation-duration: 0.4s;
+    animation-direction: reverse;
+}
+
+.loader::after {
+    margin: 14px;
+}
+
+@keyframes loader-e04l1k {
+    100% {
+        transform: rotate(1turn);
+    }
+}

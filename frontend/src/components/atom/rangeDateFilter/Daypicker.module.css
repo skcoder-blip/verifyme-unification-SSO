@@ -1,0 +1,17 @@
+.rangeStart {
+  background-color: #6666cc;
+  color: white !important;
+  border-radius: 50%;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.rangeEnd {
+  background-color: #6666cc;
+  color: white !important;
+  border-radius: 50%;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
