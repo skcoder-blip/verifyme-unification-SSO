@@ -63,7 +63,6 @@ interface ISingleField {
   fieldFocus: Record<string, string>;
   listOptions: string[];
   documentTypeName?: string;
-  fieldFormat: string;///////
 }
 
 interface IMultipartField {
@@ -203,7 +202,6 @@ const MultipartField = ({
   verifiedDocument,
   dependencyDropdownJson,
   fieldFocus,
-  
 }: IMultipartField) => {
   const dispatch = useDispatch();
 
@@ -448,7 +446,7 @@ const MultipartField = ({
                               })
                             );
                           } else {
-                            // console.log('dependencyDropdown', findTheNewOption);
+                            console.log('dependencyDropdown', findTheNewOption);
                           }
                         } else {
                           fieldChange(
@@ -524,9 +522,6 @@ const MultipartField = ({
                           ? true
                           : false
                     }
-                    fieldformat={
-                      multipartFields.fields[multiField]['fieldFormat']
-                    }
                   />
                 </div>
               </div>
@@ -561,7 +556,6 @@ const SinglepartField = ({
   verifiedDocument,
   listOptions,
   hidden,
-  fieldFormat,
 }: ISingleField) => {
   const dispatch = useDispatch();
 
@@ -916,7 +910,6 @@ const SinglepartField = ({
                   : fileFieldsError[selectedDocumentId][fieldKey as string]
                 : {}
             }
-            fieldformat={fieldFormat || field['fieldFormat'] || ''}
           />
         </div>
       )}
@@ -942,7 +935,6 @@ const UnknownField = ({
   readOnly,
   verifiedDocument,
   fieldFocus,
-  fieldFormat,
 }: ISingleField) => {
   const dispatch = useDispatch();
 
@@ -1054,7 +1046,6 @@ const UnknownField = ({
         readOnly={readOnly ? true : verifiedDocument ? true : false}
         allowAddOption={allowAddOption}
         errors={{}}
-        fieldformat={fieldFormat || ''}
       />
     </div>
   );
@@ -1134,7 +1125,6 @@ const FieldsPanel = ({
   };
 
   const FieldRendering = (type: string, item: any) => {
-    // console.log('field rendering item', item);
     switch (type) {
       case TYPEOFFIELD.SINGLE:
         return (
@@ -1186,7 +1176,6 @@ const FieldsPanel = ({
                   : []
                 : []
             }
-            fieldFormat={item.fields[item.key]['fieldFormat']}
           />
         );
       case TYPEOFFIELD.UNKNOWN:
@@ -1214,7 +1203,6 @@ const FieldsPanel = ({
             pageNumber={''}
             readOnly={false}
             listOptions={[]}
-            fieldFormat={''}
           />
         );
       case TYPEOFFIELD.MULTIPART:

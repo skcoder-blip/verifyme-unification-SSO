@@ -13,10 +13,6 @@ import {
 } from '../../../store/Slice/reviewDocumentDetailsSlice';
 import Input from '../../../components/atom/input/Input';
 import AddSearchableDropdown from '../../../components/atom/add-searchable-dropdown/AddSearchableDropdown';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs, { Dayjs } from 'dayjs';
 
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { themeConfig } from '../../../theme';
@@ -171,288 +167,6 @@ const addNewDependencyDropdown = ({
     currentObj = { ...currentObj, [`keys-${fieldkey}`]: updatedCurrentObj };
   }
   return currentObj;
-};
-
-// Extract clean format from strings like "Date (MM-DD-YYYY)" or "DATE (MM-DD-YYYY)"
-const extractDateFormat = (fieldformat: string): string => {
-  if (!fieldformat) return 'MM/DD/YYYY';
-  
-  // Remove "Date" or "DATE" prefix and parentheses if present
-  // Match patterns like "Date (MM-DD-YYYY)", "DATE(MM-DD-YYYY)", "MM-DD-YYYY", etc.
-  let cleanFormat = fieldformat.trim();
-  
-  // Try to extract format from parentheses: "Date (MM-DD-YYYY)" -> "MM-DD-YYYY"
-  const formatMatch = cleanFormat.match(/\(([^)]+)\)/);
-  if (formatMatch) {
-    cleanFormat = formatMatch[1];
-  } else {
-    // If no parentheses, try to remove "Date" or "DATE" prefix
-    cleanFormat = cleanFormat.replace(/^DATE\s*/i, '').trim();
-  }
-  
-  // Convert to uppercase and preserve the format pattern
-  return cleanFormat.toUpperCase();
-};
-
-// Convert fieldformat to dayjs format
-const convertToDateFormat = (fieldformat: string): string => {
-  const format = extractDateFormat(fieldformat);
-  
-  // Replace common patterns to ensure proper dayjs format
-  return format
-    .replace(/YYYY/g, 'YYYY')
-    .replace(/YY/g, 'YY')
-    .replace(/MM/g, 'MM')
-    .replace(/DD/g, 'DD');
-};
-
-// Get error message based on error type
-const getErrorMessage = (errorType: string, fieldformat: string): string => {
-  const errorMessages: Record<string, string> = {
-    mandatory: 'This field is Mandatory',
-    dateformat: fieldformat && fieldformat.trim()
-      ? `Please enter date according to the format ${fieldformat}`
-      : 'Please enter date according to the fieldformat',
-  };
-  return errorMessages[errorType] || '';
-};
-const warningsMessages = (errorType: string,fieldformat: string): string => {
-  const warningMessages: Record<string, string> = {
-    dateformat: fieldformat && fieldformat.trim()
-      ? `Note : ${fieldformat}`
-      : 'Note Date format is MM/DD/YYYY',
-  };
-  return warningMessages[errorType] || '';
-}
-
-
-// Collection Date Input Component
-interface ICollectionDateInput {
-  cellValue: string;
-  fieldFormat: string;
-  itemKey: string;
-  rowIndex: number;
-  tableData: any;
-  selectedPage: any;
-  documentDetails: any;
-  fileFieldsError: any;
-  verifiedDocument: boolean;
-  itemReadOnly: boolean;
-  dispatch: any;
-  errors: any;
-}
-
-const CollectionDateInput = ({
-  cellValue,
-  fieldFormat,
-  itemKey,
-  rowIndex,
-  tableData,
-  selectedPage,
-  documentDetails,
-  fileFieldsError,
-  verifiedDocument,
-  itemReadOnly,
-  dispatch,
-  errors,
-}: ICollectionDateInput) => {
-  const dateFormat = convertToDateFormat(fieldFormat || 'MM/DD/YYYY');
-  
-  // Clean date value by removing DATE prefix
-  const cleanDateValue = (val: string): string => {
-    if (!val) return '';
-    
-    // Check if value has format like "DATE (06-20-2025)" or "DATE(06-20-2025)"
-    const dateMatch = val.match(/DATE\s*\(([^)]+)\)/i);
-    if (dateMatch) {
-      return dateMatch[1].trim();
-    }
-    
-    // Also check for "DATE " prefix without parentheses
-    const datePrefixMatch = val.match(/^DATE\s+(.+)$/i);
-    if (datePrefixMatch) {
-      return datePrefixMatch[1].trim();
-    }
-    
-    return val.trim();
-  };
-  
-  const [dateValue, setDateValue] = useState<Dayjs | null>(() => {
-    const cleaned = cleanDateValue(cellValue || '');
-    if (cleaned) {
-      // Parse with strict format validation first
-      let parsed = dayjs(cleaned, dateFormat, true);
-      if (!parsed.isValid()) {
-        // If strict parsing fails, try loose parsing
-        parsed = dayjs(cleaned);
-        if (parsed.isValid()) {
-          // Verify the formatted date can be parsed back in strict format
-          const formatted = parsed.format(dateFormat);
-          const reParsed = dayjs(formatted, dateFormat, true);
-          if (!reParsed.isValid()) {
-            return null;
-          }
-          // Check if the formatted date matches the cleaned value (format validation)
-          if (formatted !== cleaned) {
-            return null;
-          }
-        } else {
-          return null;
-        }
-      }
-      return parsed.isValid() ? parsed : null;
-    }
-    return null;
-  });
-  
-  // Update date value when cell value changes
-  useEffect(() => {
-    const cleaned = cleanDateValue(cellValue || '');
-    if (cleaned) {
-      // Parse with strict format validation first
-      let parsed = dayjs(cleaned, dateFormat, true);
-      if (!parsed.isValid()) {
-        // If strict parsing fails, try loose parsing but validate format
-        parsed = dayjs(cleaned);
-        if (parsed.isValid()) {
-          const formatted = parsed.format(dateFormat);
-          const reParsed = dayjs(formatted, dateFormat, true);
-          if (!reParsed.isValid() || formatted !== cleaned) {
-            setDateValue(null);
-            return;
-          }
-        } else {
-          setDateValue(null);
-          return;
-        }
-      }
-      setDateValue(parsed.isValid() ? parsed : null);
-    } else {
-      setDateValue(null);
-    }
-  }, [cellValue, dateFormat]);
-  
-  const handleDateChange = (newValue: Dayjs | null) => {
-    setDateValue(newValue);
-    
-    if (newValue && newValue.isValid()) {
-      // Format the date according to the specified format
-      const formattedDate = newValue.format(dateFormat);
-      
-      // Validate that the formatted date can be parsed back in the strict format
-      const validated = dayjs(formattedDate, dateFormat, true);
-      if (!validated.isValid()) {
-        // If validation fails, don't update the value
-        return;
-      }
-      
-      const fieldChangedId = {
-        documentId: tableData['docId'],
-        type: 'collection',
-        collectionId: tableData['key'],
-        columnIndex: itemKey,
-        rowIndex: rowIndex,
-        pageSpecific: tableData['pageSpecific'],
-        pageNumber: tableData['pageNumber'],
-      };
-      dispatch(
-        updateFileFieldDetails({
-          fieldChangedId,
-          documentDetails,
-          value: formattedDate,
-          fileFieldsError,
-        })
-      );
-    } else {
-      const fieldChangedId = {
-        documentId: tableData['docId'],
-        type: 'collection',
-        collectionId: tableData['key'],
-        columnIndex: itemKey,
-        rowIndex: rowIndex,
-        pageSpecific: tableData['pageSpecific'],
-        pageNumber: tableData['pageNumber'],
-      };
-      dispatch(
-        updateFileFieldDetails({
-          fieldChangedId,
-          documentDetails,
-          value: '',
-          fileFieldsError,
-        })
-      );
-    }
-    
-    // Trigger onClick to update focus
-    dispatch(
-      updateFieldFocus({
-        fieldFocus: tableData.pageSpecific
-          ? `${selectedPage.currentPage}@collection@${tableData.key}`
-          : `collection@${tableData.key}`,
-        documentDetails: documentDetails,
-        multipartField: `cell@${rowIndex}@${itemKey}`,
-        focusFieldDocumentTypeId: selectedPage.selectedDocumentTypeId,
-        focusFieldDocumentId: selectedPage.selecteddocumentId,
-        focusFieldPageSpecific: tableData.pageSpecific,
-      })
-    );
-  };
-  
-  const handleClick = () => {
-    dispatch(
-      updateFieldFocus({
-        fieldFocus: tableData.pageSpecific
-          ? `${selectedPage.currentPage}@collection@${tableData.key}`
-          : `collection@${tableData.key}`,
-        documentDetails: documentDetails,
-        multipartField: `cell@${rowIndex}@${itemKey}`,
-        focusFieldDocumentTypeId: selectedPage.selectedDocumentTypeId,
-        focusFieldDocumentId: selectedPage.selecteddocumentId,
-        focusFieldPageSpecific: tableData.pageSpecific,
-      })
-    );
-  };
-  
-  const error = errors?.error || false;
-  const errorMessage = errors?.errorMessage || '';
-  // If the backend error is specifically a date format issue, but the current value parses
-  // correctly in the specified format, suppress the stale error display.
-  const isCurrentFormatValid =
-    !!dateValue &&
-    dayjs(dateValue.format(dateFormat), dateFormat, true).isValid();
-  const showError =
-    error && !(errorMessage === 'dateformat' && isCurrentFormatValid);
-  
-  return (
-    <div>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker
-          value={dateValue}
-          onChange={handleDateChange}
-          format={dateFormat}
-          readOnly={itemReadOnly || verifiedDocument}
-          disabled={itemReadOnly || verifiedDocument}
-          slotProps={{
-            textField: {
-              size: 'small',
-              // error: showError,/
-              onClick: handleClick,
-              sx: { padding: '2px', width: '100%' },
-              focused:
-                selectedPage.fieldOnFocus?.focusElementRow === rowIndex &&
-                selectedPage.fieldOnFocus?.focusElementKey === itemKey,
-              placeholder: dateFormat,
-            },
-          }}
-        />
-      </LocalizationProvider>
-      {showError && (
-        <Typography variant="h6" sx={{ margin: '0.5rem', color: '#FDE118' }}>
-          {warningsMessages(errors.errorMessage, fieldFormat)}
-        </Typography>
-      )}
-    </div>
-  );
 };
 
 const FileTable = ({
@@ -737,68 +451,14 @@ const FileTable = ({
               />
             );
           } else {
-            const normalizedType = (item.type || '').toLowerCase();
-            const isDateType = normalizedType.startsWith('date');
-            
-            // Date field handling
-            if (isDateType) {
-              const dateErrors =
-                fileFieldsError[selectedPage.selecteddocumentId]
-                  ? tableData.pageSpecific
-                    ? fileFieldsError[selectedPage.selecteddocumentId][
-                        `${selectedPage.currentPage}@${item.key}`
-                      ] || {}
-                    : fileFieldsError[selectedPage.selecteddocumentId][
-                        item.key
-                      ] || {}
-                  : {};
-              
-              return (
-                <CollectionDateInput
-                  cellValue={cell.getValue() || ''}
-                  fieldFormat={item.fieldFormat || 'MM/DD/YYYY'}
-                  itemKey={item.key}
-                  rowIndex={row.index}
-                  tableData={tableData}
-                  selectedPage={selectedPage}
-                  documentDetails={documentDetails}
-                  fileFieldsError={fileFieldsError}
-                  verifiedDocument={verifiedDocument}
-                  itemReadOnly={item['readOnly'] || false}
-                  dispatch={dispatch}
-                  errors={dateErrors}
-                />
-              );
-            }
-            
-            // Non-date input fields
             return (
               <Input
                 sx={{ padding: '2px' }}
                 name={item.key}
                 size="small"
-                value={cell.getValue() || ''}
-                type={item.type}
-                onChange={(e) => {
-                  const fieldChangedId = {
-                    documentId: tableData['docId'],
-                    type: 'collection',
-                    collectionId: tableData['key'],
-                    columnIndex: item.key,
-                    rowIndex: row.index,
-                    pageSpecific: tableData['pageSpecific'],
-                    pageNumber: tableData['pageNumber'],
-                  };
-                  dispatch(
-                    updateFileFieldDetails({
-                      fieldChangedId,
-                      documentDetails,
-                      value: e.target.value,
-                      fileFieldsError,
-                    })
-                  );
-                }}
-                required={item.mandatory}
+                value={cell.getValue()}
+                onChange={(e) => console.log(e.target.value)}
+                required={true}
                 focused={
                   selectedPage.fieldOnFocus.focusElementRow === row.index &&
                   selectedPage.fieldOnFocus.focusElementKey === item.key
@@ -810,15 +470,12 @@ const FileTable = ({
                     ? tableData.pageSpecific
                       ? fileFieldsError[selectedPage.selecteddocumentId][
                           `${selectedPage.currentPage}@${item.key}`
-                        ]?.['error']
+                        ]['error']
                       : fileFieldsError[selectedPage.selecteddocumentId][
                           item.key
-                        ]?.['error']
+                        ]['error']
                     : false
                 }
-                InputProps={{ 
-                  readOnly: item['readOnly'] ? true : verifiedDocument ? true : false 
-                }}
                 onClick={() => {
                   dispatch(
                     updateFieldFocus({
@@ -970,7 +627,7 @@ const FileTable = ({
           pageSpecific: tableData['pageSpecific'],
           pageNumber: selectedPage.currentPage,
         };
-        // console.log('fieldChanged', fieldChangedId);
+        console.log('fieldChanged', fieldChangedId);
         const { draggingRow, hoveredRow }: any = table.getState();
         if (orientation === 'horizontal') {
           const updateTableData = Array.from(tableData.field);

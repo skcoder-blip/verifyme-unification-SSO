@@ -154,7 +154,7 @@ const Review = () => {
   useEffect(() => {
     if (error) {
       setShowInactivityModalPopup(true);
-    }//this is the error message for the file active api
+    }
   }, [error]);
 
   useEffect(() => {
@@ -169,19 +169,15 @@ const Review = () => {
   }, [fileId, statusAction]);
 
   useEffect(() => {
-    console.log("Error Fields", fileDetailsFromStore.fileFieldsError);
     if (Object.keys(fileDetailsFromStore.fileFieldsError).length) {
       const documentsField: Record<string, boolean> = {};
-     // console.log('fileDetailsFromStore.fileFieldsError', fileDetailsFromStore.fileFieldsError);
       const validatingFileFields = Object.keys(
         fileDetailsFromStore.fileFieldsError
-      ) 
-      
+      )
         .map((item) => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const documentFields: Record<string, any> =
             fileDetailsFromStore.fileFieldsError[item];
-          console.log('documentFields', documentFields);
           const validatedocumentFields = Object.values(documentFields).filter(
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (field: any) => field.error
@@ -217,21 +213,18 @@ const Review = () => {
       fileDetailsFromStore.fileDetails !== null
     ) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-     // console.log('fileDetailsFromStore.fileDetails', fileDetailsFromStore.fileDetails);
       const initialPageDocId: any =
         fileDetailsFromStore.fileDetails.document_pages.filter(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (item: any) =>
             item.doctype_id !== '' && Object.keys(item.pages).length
         )[0];
-        //console.log('initialPageDocId', initialPageDocId);
       const documentFieldRetrival = Object.values(
         fileDetailsFromStore.fileDetails?.document_field_values[
           initialPageDocId.doc_id
         ]
       );
       const initialPageId = Object.keys(initialPageDocId.pages)[0];
-      console.log('initialPageId', initialPageId);
       const listOfDocument = fileDetailsFromStore.fileDetails.document_pages;
       setIsNextDocumentAvailable(listOfDocument.length > 1 ? true : false);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -165,8 +165,6 @@ interface IPageErrorDetails {
   pageSpecific: boolean;
   key: string;
   mandatory: boolean;
-  fieldFormat?: string;
-  inputType?: string;
 }
 
 const constructKeysWithDocumentConfigurationForFieldsErrors = ({
@@ -180,7 +178,6 @@ const constructKeysWithDocumentConfigurationForFieldsErrors = ({
     string,
     Record<string, IPageErrorDetails>
   > = {};
-  // console.log("Constructing Error Fields",documentPages);
   documentPages.map((item) => {
     const { doc_id, doctype_id, pages } = item;
     if (Object.keys(pages).length && doctype_id !== null) {
@@ -208,10 +205,6 @@ const constructKeysWithDocumentConfigurationForFieldsErrors = ({
                     pageSpecific: true,
                     key: `${pageNumber.toString()}@${documentTypeField.type}@${documentTypeField.key}`,
                     mandatory: documentTypeField.fields[document]['mandatory'],
-                    fieldFormat:
-                      documentTypeField.fields[document]['fieldFormat'],
-                    inputType:
-                      documentTypeField.fields[document]['type'],
                   };
                 }
               );
@@ -232,10 +225,6 @@ const constructKeysWithDocumentConfigurationForFieldsErrors = ({
               key: `${pageNumber.toString()}@${documentTypeField.type}@${documentTypeField.key}`,
               mandatory:
                 documentTypeField.fields[documentTypeField.key]['mandatory'],
-              fieldFormat:
-                documentTypeField.fields[documentTypeField.key]['fieldFormat'],
-              inputType:
-                documentTypeField.fields[documentTypeField.key]['type'],
             };
           });
         } else {
@@ -254,10 +243,6 @@ const constructKeysWithDocumentConfigurationForFieldsErrors = ({
                   pageSpecific: false,
                   key: `${documentTypeField.type}@${documentTypeField.key}`,
                   mandatory: documentTypeField.fields[document]['mandatory'],
-                  fieldFormat:
-                    documentTypeField.fields[document]['fieldFormat'],
-                  inputType:
-                    documentTypeField.fields[document]['type'],
                 };
               }
             );
@@ -273,16 +258,11 @@ const constructKeysWithDocumentConfigurationForFieldsErrors = ({
             key: `${documentTypeField.type}@${documentTypeField.key}`,
             mandatory:
               documentTypeField.fields[documentTypeField.key]['mandatory'],
-            fieldFormat:
-              documentTypeField.fields[documentTypeField.key]['fieldFormat'],
-            inputType:
-              documentTypeField.fields[documentTypeField.key]['type'],
           };
         }
       });
     }
   });
-  // console.log("hello", fieldErrorTemplate);
   return fieldErrorTemplate;
 };
 
@@ -296,90 +276,18 @@ function checksFieldsError({
 }) {
   const initialDocumentErrorFields = JSON.parse(JSON.stringify(fileError));
 
-  const cleanDateValue = (val: string): string => {
-    if (!val) return '';
-
-    // Check if value has format like "DATE (06-20-2025)" or "DATE(06-20-2025)"
-    const dateMatch = val.match(/DATE\s*\(([^)]+)\)/i);
-    if (dateMatch) {
-      return dateMatch[1].trim();
-    }
-    const datePrefixMatch = val.match(/^DATE\s+(.+)$/i);
-    if (datePrefixMatch) {
-      return datePrefixMatch[1].trim();
-    }
-
-    return val.trim();
-  };
-  const extractDateFormat = (fmt: string): string => {
-    if (!fmt) return '';
-    let cleanFormat = fmt.trim();
-    const formatMatch = cleanFormat.match(/\(([^)]+)\)/);
-    if (formatMatch) {
-      cleanFormat = formatMatch[1];
-    } else {
-      cleanFormat = cleanFormat.replace(/^DATE\s*/i, '').trim();
-    }
-
-    return cleanFormat.trim();
-  };
-
-  const isValidDateByFormat = (val: string, fmt: string): boolean => {
-    if (!val || !fmt) return true;
-    const cleanVal = cleanDateValue(val);
-    const cleanFmt = extractDateFormat(fmt);
-
-    if (!cleanVal || !cleanFmt) return true;
-    const parts = cleanVal.split(/[-/]/);
-    const fparts = cleanFmt.split(/[-/]/).map((p) => p.toUpperCase());
-
-    // must be exactly three components
-    if (parts.length !== 3 || fparts.length !== 3) return false;
-
-    // map positions of tokens
-    const positions: Record<string, number> = { DD: -1, MM: -1, YYYY: -1 };
-    fparts.forEach((p, i) => {
-      positions[p] = i;
-    });
-
-    // all tokens must be present in the format
-    if (positions.DD === -1 || positions.MM === -1 || positions.YYYY === -1) return false;
-
-    const dayStr = parts[positions['DD']].trim();
-    const monthStr = parts[positions['MM']].trim();
-    const yearStr = parts[positions['YYYY']].trim();
-    if (dayStr.length !== 2 || monthStr.length !== 2 || yearStr.length !== 4) return false;
-
-    // all must be numeric
-    if (!/^[0-9]{2}$/.test(dayStr) || !/^[0-9]{2}$/.test(monthStr) || !/^[0-9]{4}$/.test(yearStr)) return false;
-
-    const day = Number(dayStr);
-    const month = Number(monthStr);
-    const year = Number(yearStr);
-
-    if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
-    if (month < 1 || month > 12) return false;
-
-    const d = new Date(year, month - 1, day);
-    return (
-      d.getFullYear() === year &&
-      d.getMonth() === month - 1 &&
-      d.getDate() === day
-    );
-  };
-  // console.log("Intial Document Error Fields", initialDocumentErrorFields);
   Object.keys(initialDocumentErrorFields).forEach((document) => {
     const listOfFields = initialDocumentErrorFields[document];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const documentField: Record<string, any> = document_field_values[document];
 
-    // console.log(documentField, fileError);
+    console.log(documentField, fileError);
 
     Object.keys(listOfFields).forEach((field) => {
       const fieldError = listOfFields[field];
       const fieldkey = fieldError.pageSpecific ? field.split('@')[1] : field;
       let value: string;
-      // console.log(documentField, fieldErconsror.key);
+      console.log(documentField, fieldError.key);
       if (fieldError.fieldType !== 'collection') {
         if (fieldError.fieldType === 'multipart') {
           value = fieldError.pageSpecific
@@ -396,74 +304,42 @@ function checksFieldsError({
         const tableData = fieldError.pageSpecific
           ? documentField[fieldError.key]['field']
           : documentField[fieldError.key]['field'];
-        let anyRowEmpty = false;
-        let anyRowInvalidDate = false;
-        tableData.forEach((row: { tableRow: ITableRow[] }) => {
-          const { tableRow } = row;
-          if (!tableRow.length) {
-            anyRowEmpty = true;
-            return;
-          }
-          tableRow.forEach((column) => {
-            if (column.key === fieldkey) {
-              const colVal = (column.normalized_value || '').trim();
-              if (colVal === '') {
-                anyRowEmpty = true;
-              } else if (fieldError.fieldFormat) {
-                if (!isValidDateByFormat(colVal, fieldError.fieldFormat as string)) {
-                  anyRowInvalidDate = true;
+        const checksAllRowHaveValue = tableData.map(
+          (row: { tableRow: ITableRow[] }) => {
+            const { tableRow } = row;
+            if (!tableRow.length) {
+              return true;
+            } else {
+              let columnChecks = false;
+              tableRow.forEach((column) => {
+                if (column.key === fieldkey) {
+                  if (column.normalized_value === '') {
+                    columnChecks = true;
+                  }
                 }
-              }
+              });
+              return columnChecks;
             }
-          });
-        });
-        // For collections, we don't need the aggregate value; we use flags directly
-        value = anyRowEmpty ? '' : 'all values';
-        // Compute mandatory after scanning rows
-        const checksMandatory = fieldError.mandatory ? anyRowEmpty : false;
-        let errorFlag = checksMandatory;
-        let errorMessage = checksMandatory ? 'mandatory' : '';
-        if (!errorFlag && anyRowInvalidDate) {
-          errorFlag = true;
-          errorMessage = 'dateformat';
-        }
-        initialDocumentErrorFields[document][field] = {
-          ...fieldError,
-          error: errorFlag,
-          errorMessage,
-        };
-        return;
+          }
+        );
+        value = checksAllRowHaveValue.some((val: boolean) => val === true)
+          ? ''
+          : 'all values';
       }
       const checksMandatory = fieldError.mandatory
         ? value === ''
           ? true
           : false
         : false;
-      let errorFlag = checksMandatory;
-      let errorMessage = checksMandatory ? 'mandatory' : '';
-
-      if (!errorFlag && fieldError.fieldFormat) {
-        if (value) {
-          if (!isValidDateByFormat(value, fieldError.fieldFormat as string)) {
-            errorFlag = true;
-            errorMessage = 'dateformat';
-          } else {
-            errorFlag = false;
-            errorMessage = '';
-          }
-        }
-      }
 
       initialDocumentErrorFields[document][field] = {
         ...fieldError,
-        error: errorFlag,
-        errorMessage,
+        error: checksMandatory,
+        errorMessage: checksMandatory ? 'mandatory' : '',
       };
-
-
     });
   });
-  // console.log("hello", initialDocumentErrorFields);
+
   return initialDocumentErrorFields;
 }
 
@@ -480,12 +356,11 @@ export const fetchDocument = createAsyncThunk<
 >('fetchDocument', async (fileId: string, { rejectWithValue }) => {
   try {
     const res = await getFile(fileId);
-    // console.log(res);
     return { data: res?.data };
   } catch (err) {
     return rejectWithValue(err as SerializedError);
   }
-});//fetchDocument from the backend api
+});
 
 const reviewDocumentDetailsSlice: Slice<IReviewDocumentDetails> = createSlice({
   name: 'reviewDocumentDetails',
@@ -1011,12 +886,12 @@ const reviewDocumentDetailsSlice: Slice<IReviewDocumentDetails> = createSlice({
           documentFieldConfiguration: updateFile.documenttype_configuration,
           documentPages: updateFile.document_pages,
         });
-      // console.log(updateFileFieldsError);
+      console.log(updateFileFieldsError);
       const updateFileErrorsWithValues = checksFieldsError({
         fileError: updateFileFieldsError,
         document_field_values: updateFile.document_field_values,
       });
-      // console.log('update', updateFileErrorsWithValues);
+      console.log('update', updateFileErrorsWithValues);
       state.fileDetails = updateFile;
       state.fileFieldsError = updateFileErrorsWithValues;
     },

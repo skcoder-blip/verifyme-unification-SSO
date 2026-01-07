@@ -532,7 +532,7 @@ const LeftPanel = ({
           collectionItemsWithOpenBooleanValue[item] = false;
         });
     }
-    // console.log('details', selectedPage);
+    console.log('details', selectedPage);
     const focusElement = selectedPage.fieldOnFocus;
     if (
       focusElement.focusFieldDocumentTypeId === '' ||
@@ -1570,7 +1570,7 @@ const LeftPanel = ({
         }
       });
 
-      // console.log(updateDocumentFields);
+      console.log(updateDocumentFields);
 
       const updateFileDetails = {
         ...fileDetailsFromStore,
@@ -1776,7 +1776,7 @@ const LeftPanel = ({
         updateFieldValues[document] = fields;
       }
     );
-    // console.log(updateFieldValues);
+    console.log(updateFieldValues);
     const sortDisplayNumber = reAssignDisplayNumberBasedOnDocument(
       arrangeTheDocumentBasedCondition
     );
